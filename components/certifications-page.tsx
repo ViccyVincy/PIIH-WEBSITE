@@ -34,7 +34,6 @@ export default function CertificationsPage() {
   const [certifications, setCertifications] = useState<any[]>([])
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([])
   const [enrollingId, setEnrollingId] = useState<string | null>(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
   
   const { toast } = useToast()
   const router = useRouter()
@@ -45,7 +44,6 @@ export default function CertificationsPage() {
         setIsLoading(true)
         const supabase = createSupabaseClient()
         const { data: { session } } = await supabase.auth.getSession()
-        setIsAuthenticated(!!session)
 
         const { data, error } = await supabase
           .from("certifications")
@@ -75,12 +73,10 @@ export default function CertificationsPage() {
     fetchCertifications()
   }, [])
 
-  // ✅ FIXED: Simple redirect that bypasses all "User ID" errors
   const handleEnroll = (certification: any) => {
-    
+    setEnrollingId(certification.id)
     const programName = encodeURIComponent(certification.title)
     router.push(`/apply?program=${programName}`)
-    // Reset loading state after a brief delay
     setTimeout(() => setEnrollingId(null), 1000)
   }
 
@@ -113,7 +109,6 @@ export default function CertificationsPage() {
   return (
     <section className="py-12 bg-gray-50">
       <div className="container mx-auto px-4">
-        {/* Filter UI */}
         <div className="bg-white p-6 rounded-lg shadow-sm mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
           <Input 
             placeholder="Search..." 
@@ -156,6 +151,22 @@ export default function CertificationsPage() {
               ))}
             </div>
           </TabsContent>
+
+          {Object.keys(certificationsByCategory).map(cat => (
+            <TabsContent key={cat} value={cat}>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {filterCertifications(certificationsByCategory[cat]).map((cert) => (
+                  <CertificationCard
+                    key={cert.id}
+                    cert={cert}
+                    isEnrolled={enrolledCourseIds.includes(cert.id)}
+                    onEnroll={() => handleEnroll(cert)}
+                    isEnrolling={enrollingId === cert.id}
+                  />
+                ))}
+              </div>
+            </TabsContent>
+          ))}
         </Tabs>
       </div>
     </section>
@@ -178,10 +189,11 @@ function CertificationCard({ cert, isEnrolled, onEnroll, isEnrolling }: any) {
       </CardContent>
       <CardFooter className="flex gap-2">
         <Button variant="outline" asChild className="flex-1">
-          <Link href={`/certifications/${cert.slug}`}>Learn More</Link>
+          {/* ✅ FIXED: Changed cert.slug to cert.id to match your detail page route */}
+          <Link href={`/certifications/${cert.id}`}>Learn More</Link>
         </Button>
         <Button 
-          className="flex-1 bg-blue-600" 
+          className="flex-1 bg-blue-600 text-white" 
           onClick={onEnroll}
           disabled={isEnrolling}
         >

@@ -76,10 +76,9 @@ export default function CertificationsSection() {
       if (response.ok && data.certifications) {
         setCertifications(data.certifications)
 
-        // Set first category as active
         const categories = [...new Set(data.certifications.map((cert: Certification) => cert.category))]
         if (categories.length > 0) {
-          setActiveCategory(categories[0])
+          setActiveCategory(categories[0] as string)
         }
       } else {
         setError(data.error || "Failed to fetch certifications")
@@ -92,7 +91,6 @@ export default function CertificationsSection() {
     }
   }
 
-  // Group certifications by category
   const certificationsByCategory = certifications.reduce(
     (acc, cert) => {
       if (!acc[cert.category]) {
@@ -109,11 +107,9 @@ export default function CertificationsSection() {
   if (loading) {
     return (
       <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <Loader2 className="h-12 w-12 animate-spin mx-auto text-blue-600" />
-            <p className="mt-4 text-gray-600">Loading certifications...</p>
-          </div>
+        <div className="container mx-auto px-4 text-center">
+          <Loader2 className="h-12 w-12 animate-spin mx-auto text-blue-600" />
+          <p className="mt-4 text-gray-600">Loading certifications...</p>
         </div>
       </section>
     )
@@ -122,40 +118,23 @@ export default function CertificationsSection() {
   if (error) {
     return (
       <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <AlertCircle className="h-12 w-12 mx-auto text-red-600" />
-            <p className="mt-4 text-red-600">{error}</p>
-            <Button onClick={fetchCertifications} className="mt-4">
-              Try Again
-            </Button>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  if (certifications.length === 0) {
-    return (
-      <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <BookOpen className="h-12 w-12 mx-auto text-gray-400" />
-            <p className="mt-4 text-gray-600">No certifications available yet.</p>
-          </div>
+        <div className="container mx-auto px-4 text-center">
+          <AlertCircle className="h-12 w-12 mx-auto text-red-600" />
+          <p className="mt-4 text-red-600">{error}</p>
+          <Button onClick={fetchCertifications} className="mt-4">Try Again</Button>
         </div>
       </section>
     )
   }
 
   return (
-    <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
+    /* Added id="certifications" and scroll-margin for the navbar */
+    <section id="certifications" className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100 scroll-mt-16">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">Professional Certifications</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Advance your career with our comprehensive certification programs designed for hospitality and cruise ship
-            professionals
+            Advance your career with our comprehensive certification programs designed for hospitality and cruise ship professionals.
           </p>
         </div>
 
@@ -190,9 +169,7 @@ export default function CertificationsSection() {
                   <Card key={cert.id} className="bg-white/80 backdrop-blur-sm hover:shadow-lg transition-shadow">
                     <CardHeader>
                       <div className="flex justify-between items-start mb-2">
-                        <Badge variant="secondary" className="mb-2">
-                          {cert.level}
-                        </Badge>
+                        <Badge variant="secondary" className="mb-2">{cert.level}</Badge>
                         <span className="text-2xl font-bold text-blue-600">${cert.price}</span>
                       </div>
                       <CardTitle className="text-lg">{cert.title}</CardTitle>
@@ -208,7 +185,8 @@ export default function CertificationsSection() {
                           </Link>
                         </Button>
                         <Button variant="outline" asChild>
-                          <Link href={`/certifications/${cert.slug}`}>Learn More</Link>
+                          {/* ✅ FIXED: Using cert.id instead of cert.slug to match your [id] folder structure */}
+                          <Link href={`/certifications/${cert.id}`}>Learn More</Link>
                         </Button>
                       </div>
                     </CardContent>

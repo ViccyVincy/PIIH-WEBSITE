@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Menu, X, User, LogIn, UserPlus } from "lucide-react"
+import { Menu, X, User, LogIn } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { createSupabaseClient } from "@/lib/supabase"
 
@@ -72,9 +72,10 @@ export default function Header() {
             <Link href="/certifications" className={`text-sm font-medium ${isActive("/certifications") ? "text-primary" : "hover:text-primary"}`}>
               Certifications
             </Link>
-            <Link href="/about" className="text-sm font-medium hover:text-primary">About</Link>
-            <Link href="/testimonials" className="text-sm font-medium hover:text-primary">Testimonials</Link>
-            <Link href="/contact" className="text-sm font-medium hover:text-primary">Contact</Link>
+            {/* UPDATED: Added /# for smooth scrolling to sections */}
+            <Link href="/#about" className="text-sm font-medium hover:text-primary">About</Link>
+            <Link href="/#testimonials" className="text-sm font-medium hover:text-primary">Testimonials</Link>
+            <Link href="/#contact" className="text-sm font-medium hover:text-primary">Contact</Link>
 
             {!isLoading && (
               user ? (
@@ -93,7 +94,6 @@ export default function Header() {
               )
             )}
 
-            {/* ✅ FIXED: Removed the outer <Link> wrapper */}
             <Button className="bg-slate-900 text-white hover:bg-slate-800" size="sm" asChild>
               <Link href="/apply">Apply Now</Link>
             </Button>
@@ -115,7 +115,11 @@ export default function Header() {
             {["Home", "Certifications", "About", "Testimonials", "Contact"].map((item) => (
               <Link
                 key={item}
-                href={item === "Home" ? "/" : `/${item.toLowerCase()}`}
+                href={
+                  item === "Home" ? "/" : 
+                  item === "Certifications" ? "/certifications" : 
+                  `/#${item.toLowerCase()}` // UPDATED: Correct path for anchors
+                }
                 className="block py-2 text-base font-medium text-slate-600"
                 onClick={() => setIsMenuOpen(false)}
               >
