@@ -37,7 +37,7 @@ export default function Contact() {
                 <label htmlFor="email" className="text-sm font-medium">
                   Email
                 </label>
-                <Input id="email" type="email" placeholder="john.doe@example.com" required />
+                <Input id="email" type="email" placeholder="me@example.com" required />
               </div>
 
               <div className="space-y-2">
@@ -117,9 +117,9 @@ export default function Contact() {
                     <div>
                       <h3 className="font-medium">Email</h3>
                       <p className="text-gray-600 text-sm sm:text-base">
-                        Admissions: info@piih.college
+                        Admissions: applications@pacificinternationalinstituteofhospitality.com
                         <br />
-                        General Inquiries: info@piih.college
+                        General Inquiries: applications@pacificinternationalinstituteofhospitality.com
                       </p>
                     </div>
                   </div>

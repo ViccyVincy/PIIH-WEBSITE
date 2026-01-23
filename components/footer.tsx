@@ -6,10 +6,11 @@ export default function Footer() {
     <footer className="bg-navy-900 text-white">
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* About Column */}
           <div>
             <h3 className="text-lg font-semibold mb-4">About PIIH</h3>
             <p className="text-gray-300 mb-4">
-              The Pacific Intenational Institute of Hospitality is dedicated to providing world-class
+              The Pacific International Institute of Hospitality is dedicated to providing world-class
               certification programs for hospitality professionals seeking careers on cruise ships.
             </p>
             <div className="flex space-x-4">
@@ -36,6 +37,7 @@ export default function Footer() {
             </div>
           </div>
 
+          {/* Quick Links Column */}
           <div>
             <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
@@ -72,6 +74,7 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Certifications Column */}
           <div>
             <h3 className="text-lg font-semibold mb-4">Certifications</h3>
             <ul className="space-y-2">
@@ -103,23 +106,38 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Contact Column - FIXED EMAIL & STYLING */}
           <div>
             <h3 className="text-lg font-semibold mb-4">Contact Information</h3>
             <address className="not-italic text-gray-300 space-y-2">
               <p>123 Harbor Boulevard</p>
               <p>Miami, FL 33132</p>
               <p>United States</p>
-              <p className="mt-4">Phone: (800) 123-4567</p>
-              <p>Email: info@piih.college</p>
+              <p className="mt-4">
+                <span className="text-white font-medium">Phone:</span> (800) 123-4567
+              </p>
+              <div className="flex flex-col">
+                <span className="text-white font-medium">Email:</span>
+                {/* - href="mailto:..." triggers the email client (Gmail/Outlook)
+                   - break-all prevents the long address from overlapping the footer border
+                   - transition-colors + hover:text-gray-400 provides the subtle feedback requested
+                */}
+                <a
+                  href="mailto:applications@pacificinternationalinstituteofhospitality.com"
+                  className="text-white hover:text-gray-400 transition-colors break-all mt-1"
+                >
+                  applications@pacificinternationalinstituteofhospitality.com
+                </a>
+              </div>
             </address>
           </div>
         </div>
 
+        {/* Footer Bottom Bar */}
         <div className="border-t border-gray-800 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-400">
-              &copy; {new Date().getFullYear()} Pacific International Institute of Hospitality. All rights
-              reserved.
+            <p className="text-gray-400 text-sm text-center md:text-left">
+              &copy; {new Date().getFullYear()} Pacific International Institute of Hospitality. All rights reserved.
             </p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="#" className="text-gray-400 hover:text-white text-sm">
