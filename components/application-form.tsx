@@ -14,6 +14,7 @@ import { AlertCircle, CheckCircle2, Upload, X, FileText, FileImage, FileCheck, L
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Progress } from "@/components/ui/progress"
 import { countries } from "@/lib/countries"
+import { createSupabaseClient } from "@/lib/supabase"
 
 // Define certification data outside component to prevent re-creation on render
 const certificationCategories = [
@@ -122,6 +123,7 @@ const certificationPrograms = {
 }
 
 export default function ApplicationForm() {
+  const supabase = createSupabaseClient()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [currentStep, setCurrentStep] = useState(1)
@@ -371,6 +373,12 @@ export default function ApplicationForm() {
       setSubmissionError("")
 
       try {
+
+        const { data: { session } } = await supabase.auth.getSession();
+      
+        if (!session) {
+          throw new Error("You must be logged in to submit an application.");
+        }
         // Create a FormData object to send files and form data
         const submitFormData = new FormData()
 
@@ -378,6 +386,8 @@ export default function ApplicationForm() {
         Object.entries(formData).forEach(([key, value]) => {
           submitFormData.append(key, value)
         })
+
+        submitFormData.append("user_id", session.user.id)
 
         // Add document files to FormData
         identificationFiles.forEach((file) => {
@@ -413,12 +423,13 @@ export default function ApplicationForm() {
         window.scrollTo(0, 0)
       } catch (error) {
         console.error("Error submitting application:", error)
-        setSubmissionError(error.message || "An error occurred while submitting your application. Please try again.")
+        const errorMessage = error instanceof Error ? error.message : "An error occurred while submitting your application. Please try again."
+        setSubmissionError(errorMessage)
       } finally {
         setIsSubmitting(false)
       }
     },
-    [currentStep, formData, identificationFiles, academicFiles, additionalFiles, validateStep],
+    [currentStep, formData, identificationFiles, academicFiles, additionalFiles, validateStep, supabase],
   )
 
   // Success view

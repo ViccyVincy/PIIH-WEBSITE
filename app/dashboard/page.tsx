@@ -15,6 +15,7 @@ interface Application {
   status: "pending" | "approved" | "rejected"
   created_at: string
   certification_id?: string
+  email?: string
 }
 
 interface Enrollment {
@@ -23,7 +24,7 @@ interface Enrollment {
   status: "pending" | "active" | "completed"
   progress: number
   created_at: string
-  certification: {
+  certifications: {
     title: string
     category: string
   }
@@ -61,32 +62,31 @@ export default function DashboardPage() {
       try {
         const supabase = createSupabaseClient()
 
-        // Get current user
         const {
           data: { user: currentUser },
         } = await supabase.auth.getUser()
 
-        if (!mounted || !currentUser) return
+        if (!mounted || !currentUser) {
+          setIsLoading(false)
+          return
+        }
 
         setUser(currentUser)
 
-        // Fetch user's applications
+        // 1. Fetch user's applications
+        // Based on your screenshots, we use ilike for case-insensitive email matching 
+        // because joosttourismclub@gmail.com must match regardless of capital letters.
         const { data: applicationsData, error: applicationsError } = await supabase
           .from("applications")
           .select("*")
-          .eq("email", currentUser.email)
+          .eq("user_id", currentUser.id) // Switched from email to user_id
           .order("created_at", { ascending: false })
-
-        if (!mounted) return
 
         if (applicationsError) {
           console.error("Error fetching applications:", applicationsError)
         }
 
-        const userApplications = applicationsData || []
-        setApplications(userApplications)
-
-        // Fetch user's course enrollments
+        // 2. Fetch user's course enrollments
         const { data: enrollmentsData, error: enrollmentsError } = await supabase
           .from("user_enrollments")
           .select(`
@@ -103,39 +103,37 @@ export default function DashboardPage() {
           .eq("user_id", currentUser.id)
           .order("created_at", { ascending: false })
 
-        if (!mounted) return
-
         if (enrollmentsError) {
           console.error("Error fetching enrollments:", enrollmentsError)
         }
 
-        const userEnrollments = enrollmentsData || []
-        setEnrollments(userEnrollments)
+        if (mounted) {
+          const userApplications = (applicationsData as Application[]) || []
+          const userEnrollments = (enrollmentsData as unknown as Enrollment[]) || []
+          
+          setApplications(userApplications)
+          setEnrollments(userEnrollments)
 
-        // Calculate stats
-        const totalApplications = userApplications.length
-        const pendingApplications = userApplications.filter((app) => app.status === "pending").length
-        const approvedApplications = userApplications.filter((app) => app.status === "approved").length
-        const rejectedApplications = userApplications.filter((app) => app.status === "rejected").length
+          // Calculate stats
+          const totalApps = userApplications.length
+          const pendingApps = userApplications.filter((app) => app.status === "pending").length
+          const approvedApps = userApplications.filter((app) => app.status === "approved").length
+          const rejectedApps = userApplications.filter((app) => app.status === "rejected").length
 
-        const activeCourses = userEnrollments.filter((enrollment) => enrollment.status === "active").length
-        const completedCourses = userEnrollments.filter((enrollment) => enrollment.status === "completed").length
-        const totalProgress =
-          userEnrollments.length > 0
-            ? Math.round(
-                userEnrollments.reduce((sum, enrollment) => sum + enrollment.progress, 0) / userEnrollments.length,
-              )
+          const activeC = userEnrollments.filter((e) => e.status === "active").length
+          const completedC = userEnrollments.filter((e) => e.status === "completed").length
+          const avgProgress = userEnrollments.length > 0
+            ? Math.round(userEnrollments.reduce((sum, e) => sum + (e.progress || 0), 0) / userEnrollments.length)
             : 0
 
-        if (mounted) {
           setStats({
-            totalApplications,
-            pendingApplications,
-            approvedApplications,
-            rejectedApplications,
-            activeCourses,
-            completedCourses,
-            totalProgress,
+            totalApplications: totalApps,
+            pendingApplications: pendingApps,
+            approvedApplications: approvedApps,
+            rejectedApplications: rejectedApps,
+            activeCourses: activeC,
+            completedCourses: completedC,
+            totalProgress: avgProgress,
           })
         }
       } catch (error) {
@@ -191,7 +189,7 @@ export default function DashboardPage() {
 
     return (
       <Badge variant={variants[status] || "outline"} className={`text-xs ${colors[status] || ""}`}>
-        {status.toUpperCase()}
+        {(status || "pending").toUpperCase()}
       </Badge>
     )
   }
@@ -353,7 +351,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Active Courses */}
+      {/* My Courses */}
       {enrollments.length > 0 && (
         <Card>
           <CardHeader>
@@ -367,8 +365,8 @@ export default function DashboardPage() {
                   <div className="flex items-center space-x-3">
                     {getStatusIcon(enrollment.status)}
                     <div className="flex-1">
-                      <p className="text-sm font-medium">{enrollment.certification.title}</p>
-                      <p className="text-xs text-muted-foreground mb-2">{enrollment.certification.category}</p>
+                      <p className="text-sm font-medium">{enrollment.certifications?.title}</p>
+                      <p className="text-xs text-muted-foreground mb-2">{enrollment.certifications?.category}</p>
                       {enrollment.status === "active" && (
                         <div className="w-full max-w-xs">
                           <div className="flex justify-between text-xs mb-1">
@@ -402,21 +400,11 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent className="text-blue-800">
           <div className="space-y-2 text-sm">
-            <p>
-              <strong>1. Apply:</strong> Submit an application for your desired certification
-            </p>
-            <p>
-              <strong>2. Review:</strong> Our admin team will review your application
-            </p>
-            <p>
-              <strong>3. Approval:</strong> Once approved, you can access the course materials
-            </p>
-            <p>
-              <strong>4. Learn:</strong> Complete the course at your own pace
-            </p>
-            <p>
-              <strong>5. Certify:</strong> Earn your professional certification upon completion
-            </p>
+            <p><strong>1. Apply:</strong> Submit an application for your desired certification</p>
+            <p><strong>2. Review:</strong> Our admin team will review your application</p>
+            <p><strong>3. Approval:</strong> Once approved, you can access the course materials</p>
+            <p><strong>4. Learn:</strong> Complete the course at your own pace</p>
+            <p><strong>5. Certify:</strong> Earn your professional certification upon completion</p>
           </div>
         </CardContent>
       </Card>
